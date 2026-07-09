@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mock API · Cursos y Alumnos — Documentación</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1e222b;
+      --border: #2a2f3a;
+      --text: #e7e9ee;
+      --muted: #9aa3b2;
+      --primary: #6ea8fe;
+      --primary-strong: #3d7bfd;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --get: #22c55e;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f5f7fa;
+        --surface: #ffffff;
+        --surface-2: #eef1f6;
+        --border: #d9dee7;
+        --text: #1a1d24;
+        --muted: #5a6474;
+        --primary: #2563eb;
+        --primary-strong: #1d4ed8;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: var(--primary); }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 5rem;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 15%, transparent);
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 { font-size: 2rem; margin: 0 0 0.5rem; }
+    h2 {
+      font-size: 1.35rem;
+      margin: 2.5rem 0 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 { font-size: 1.05rem; margin: 1.5rem 0 0.6rem; }
+
+    .subtitle { color: var(--muted); font-size: 1.05rem; margin: 0; }
+
+    .callout {
+      display: flex;
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warning);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .callout.info { border-left-color: var(--primary); }
+    .callout .icon { font-size: 1.2rem; line-height: 1.5; }
+
+    code.inline {
+      font-family: var(--mono);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.1rem 0.4rem;
+      font-size: 0.9em;
+    }
+
+    .endpoint {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 0.9rem;
+    }
+    .endpoint-head {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .method {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #08130a;
+      background: var(--get);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+    .method.post { background: var(--warning); color: #1a1200; }
+    .path {
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .lock {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    .endpoint p { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.92rem; }
+
+    pre {
+      background: #0b0d12;
+      color: #e7e9ee;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      margin: 0.75rem 0;
+    }
+    @media (prefers-color-scheme: light) {
+      pre { background: #1a1d24; color: #e7e9ee; }
+    }
+    .tok-key { color: #79c0ff; }
+    .tok-str { color: #7ee787; }
+    .tok-com { color: #8b949e; font-style: italic; }
+    .tok-fn  { color: #d2a8ff; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    td code.inline { font-size: 0.85em; }
+
+    /* Probador en vivo */
+    .tester {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+    .tester .row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    select, button, input {
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0.55rem 0.75rem;
+    }
+    select { flex: 1; min-width: 200px; }
+    button {
+      background: var(--primary-strong);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    button:hover { filter: brightness(1.1); }
+    button:active { transform: translateY(1px); }
+    .status {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      margin-top: 0.75rem;
+      color: var(--muted);
+    }
+    .status.ok { color: var(--success); }
+    .status.err { color: var(--danger); }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Mock API · REST · GET y POST</span>
+      <h1>Cursos y Alumnos</h1>
+      <p class="subtitle">Servidor de práctica para consumir APIs con <code class="inline">fetch</code> y autenticación por <code class="inline">x-api-key</code>.</p>
+    </header>
+
+    <!-- ─── Inicio rápido ─── -->
+    <section>
+      <h2>🚀 Inicio rápido</h2>
+      <p>La API corre en <code class="inline">http://localhost:4100</code>. Todos los endpoints bajo <code class="inline">/api</code> requieren enviar tu API key en el header <code class="inline">x-api-key</code>.</p>
+
+      <div class="callout">
+        <span class="icon">🔑</span>
+        <div>
+          <strong>API Key</strong><br />
+          <code class="inline">f298793d-7c0b-42c9-be21-e6ab00934f5d</code>
+        </div>
+      </div>
+
+      <div class="callout info">
+        <span class="icon">ℹ️</span>
+        <div>El endpoint raíz <code class="inline">GET /</code> <strong>NO</strong> requiere API key. Sirve para comprobar que el servidor está vivo.</div>
+      </div>
+    </section>
+
+    <!-- ─── Autenticación ─── -->
+    <section>
+      <h2>🔐 Autenticación</h2>
+      <p>Envía el header <code class="inline">x-api-key</code> en cada petición a <code class="inline">/api</code>. Si falta o es incorrecta, recibes un <strong>401</strong>.</p>
+      <pre><span class="tok-com">// Petición autenticada</span>
+<span class="tok-fn">fetch</span>(<span class="tok-str">"http://localhost:4100/api/cursos"</span>, {
+  headers: {
+    <span class="tok-key">"x-api-key"</span>: <span class="tok-str">"f298793d-7c0b-42c9-be21-e6ab00934f5d"</span>
+  }
+});</pre>
+    </section>
+
+    <!-- ─── Endpoints ─── -->
+    <section>
+      <h2>📚 Endpoints</h2>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method">GET</span>
+          <span class="path">/</span>
+          <span class="lock">🔓 sin key</span>
+        </div>
+        <p>Información del API: nombre, endpoints disponibles y totales.</p>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method">GET</span>
+          <span class="path">/api/cursos</span>
+          <span class="lock">🔒 requiere key</span>
+        </div>
+        <p>Listado de los 10 cursos con su conteo de alumnos.</p>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method post">POST</span>
+          <span class="path">/api/cursos</span>
+          <span class="lock">🔒 requiere key</span>
+        </div>
+        <p>Crea un curso nuevo. Body JSON: <code class="inline">{ "nombre": "string" }</code>. Devuelve <strong>201</strong> con el curso creado, o <strong>400</strong> si falta el nombre.</p>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method">GET</span>
+          <span class="path">/api/cursos/:id</span>
+          <span class="lock">🔒 requiere key</span>
+        </div>
+        <p>Un curso por su <code class="inline">id</code> (1–10), incluyendo sus 10 alumnos. Devuelve <strong>404</strong> si no existe.</p>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method">GET</span>
+          <span class="path">/api/cursos/:id/alumnos</span>
+          <span class="lock">🔒 requiere key</span>
+        </div>
+        <p>Solo los alumnos de un curso. Devuelve <strong>404</strong> si el curso no existe.</p>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method">GET</span>
+          <span class="path">/api/alumnos</span>
+          <span class="lock">🔒 requiere key</span>
+        </div>
+        <p>Listado completo de los 100 alumnos.</p>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method post">POST</span>
+          <span class="path">/api/alumnos</span>
+          <span class="lock">🔒 requiere key</span>
+        </div>
+        <p>Crea un alumno nuevo. Body JSON: <code class="inline">{ "nombre", "apellido", "edad", "cursoId" }</code>. Devuelve <strong>201</strong>, <strong>400</strong> si el body es inválido, o <strong>404</strong> si el <code class="inline">cursoId</code> no existe.</p>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method">GET</span>
+          <span class="path">/api/alumnos/:id</span>
+          <span class="lock">🔒 requiere key</span>
+        </div>
+        <p>Un alumno por su <code class="inline">id</code> (1–100). Devuelve <strong>404</strong> si no existe.</p>
+      </div>
+    </section>
+
+    <!-- ─── Modelos de datos ─── -->
+    <section>
+      <h2>🧩 Modelos de datos</h2>
+
+      <h3>Curso</h3>
+      <table>
+        <thead><tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td><code class="inline">id</code></td><td>number</td><td>Identificador (1–10)</td></tr>
+          <tr><td><code class="inline">nombre</code></td><td>string</td><td>Nombre del curso</td></tr>
+          <tr><td><code class="inline">alumnos</code></td><td>Alumno[]</td><td>Alumnos inscritos (en <code class="inline">/api/cursos/:id</code>)</td></tr>
+          <tr><td><code class="inline">cantidadAlumnos</code></td><td>number</td><td>Conteo (solo en el listado <code class="inline">/api/cursos</code>)</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Alumno</h3>
+      <table>
+        <thead><tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td><code class="inline">id</code></td><td>number</td><td>Identificador (1–100)</td></tr>
+          <tr><td><code class="inline">nombre</code></td><td>string</td><td>Nombre del alumno</td></tr>
+          <tr><td><code class="inline">apellido</code></td><td>string</td><td>Apellido del alumno</td></tr>
+          <tr><td><code class="inline">edad</code></td><td>number</td><td>Entre 18 y 42</td></tr>
+          <tr><td><code class="inline">cursoId</code></td><td>number</td><td>Id del curso al que pertenece</td></tr>
+          <tr><td><code class="inline">cursoNombre</code></td><td>string</td><td>Nombre del curso</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ─── Ejemplos de uso ─── -->
+    <section>
+      <h2>💻 Ejemplos de uso</h2>
+
+      <h3>1 · Listar todos los cursos (fetch + async/await)</h3>
+      <pre><span class="tok-key">const</span> API = <span class="tok-str">"http://localhost:4100"</span>;
+<span class="tok-key">const</span> KEY = <span class="tok-str">"f298793d-7c0b-42c9-be21-e6ab00934f5d"</span>;
+
+<span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">getCursos</span>() {
+  <span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${API}/api/cursos`</span>, {
+    headers: { <span class="tok-key">"x-api-key"</span>: KEY }
+  });
+  <span class="tok-key">if</span> (!res.ok) <span class="tok-key">throw new</span> <span class="tok-fn">Error</span>(<span class="tok-str">`Error ${res.status}`</span>);
+  <span class="tok-key">const</span> cursos = <span class="tok-key">await</span> res.<span class="tok-fn">json</span>();
+  console.<span class="tok-fn">log</span>(cursos);
+}
+
+<span class="tok-fn">getCursos</span>();</pre>
+
+      <h3>2 · Obtener un curso con sus alumnos</h3>
+      <pre><span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${API}/api/cursos/3`</span>, {
+  headers: { <span class="tok-key">"x-api-key"</span>: KEY }
+});
+<span class="tok-key">const</span> curso = <span class="tok-key">await</span> res.<span class="tok-fn">json</span>();
+console.<span class="tok-fn">log</span>(curso.nombre, curso.alumnos.length);</pre>
+
+      <h3>3 · Manejar el error 404 (recurso inexistente)</h3>
+      <pre><span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${API}/api/alumnos/999`</span>, {
+  headers: { <span class="tok-key">"x-api-key"</span>: KEY }
+});
+
+<span class="tok-key">if</span> (res.status === <span class="tok-str">404</span>) {
+  <span class="tok-key">const</span> { error } = <span class="tok-key">await</span> res.<span class="tok-fn">json</span>();
+  console.<span class="tok-fn">warn</span>(error); <span class="tok-com">// "No existe el alumno con id 999"</span>
+}</pre>
+
+      <h3>4 · Sin API key → 401</h3>
+      <pre><span class="tok-com">// Sin el header x-api-key</span>
+<span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${API}/api/alumnos`</span>);
+console.<span class="tok-fn">log</span>(res.status); <span class="tok-com">// 401</span>
+<span class="tok-key">const</span> { error } = <span class="tok-key">await</span> res.<span class="tok-fn">json</span>();
+<span class="tok-com">// "API key inválida o ausente..."</span></pre>
+
+      <h3>5 · Desde la terminal (curl)</h3>
+      <pre>curl http://localhost:4100/api/cursos \
+  -H <span class="tok-str">"x-api-key: f298793d-7c0b-42c9-be21-e6ab00934f5d"</span></pre>
+
+      <h3>6 · Crear un curso (POST con body)</h3>
+      <pre><span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${API}/api/cursos`</span>, {
+  method: <span class="tok-str">"POST"</span>,
+  headers: {
+    <span class="tok-key">"Content-Type"</span>: <span class="tok-str">"application/json"</span>,  <span class="tok-com">// obligatorio al enviar JSON</span>
+    <span class="tok-key">"x-api-key"</span>: KEY
+  },
+  body: JSON.<span class="tok-fn">stringify</span>({ nombre: <span class="tok-str">"Astro y SSR"</span> })
+});
+
+console.<span class="tok-fn">log</span>(res.status);        <span class="tok-com">// 201</span>
+<span class="tok-key">const</span> curso = <span class="tok-key">await</span> res.<span class="tok-fn">json</span>();
+console.<span class="tok-fn">log</span>(curso);             <span class="tok-com">// { id: 11, nombre: "Astro y SSR", alumnos: [] }</span></pre>
+
+      <h3>7 · Crear un alumno (POST + validación de curso)</h3>
+      <pre><span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${API}/api/alumnos`</span>, {
+  method: <span class="tok-str">"POST"</span>,
+  headers: {
+    <span class="tok-key">"Content-Type"</span>: <span class="tok-str">"application/json"</span>,
+    <span class="tok-key">"x-api-key"</span>: KEY
+  },
+  body: JSON.<span class="tok-fn">stringify</span>({
+    nombre: <span class="tok-str">"Ada"</span>,
+    apellido: <span class="tok-str">"Lovelace"</span>,
+    edad: <span class="tok-str">28</span>,
+    cursoId: <span class="tok-str">1</span>          <span class="tok-com">// debe existir, si no → 404</span>
+  })
+});
+
+<span class="tok-key">const</span> data = <span class="tok-key">await</span> res.<span class="tok-fn">json</span>();
+<span class="tok-key">if</span> (res.status === <span class="tok-str">201</span>) console.<span class="tok-fn">log</span>(<span class="tok-str">"Creado:"</span>, data);
+<span class="tok-key">else</span> console.<span class="tok-fn">warn</span>(<span class="tok-str">"Falló:"</span>, data.error);</pre>
+    </section>
+
+    <!-- ─── Probador en vivo ─── -->
+    <section>
+      <h2>🧪 Pruébalo en vivo</h2>
+      <p>Elige un endpoint y haz la llamada real contra el servidor. La key ya va incluida en el header.</p>
+      <div class="tester">
+        <div class="row">
+          <select id="ep">
+            <option value="0">GET /</option>
+            <option value="1" selected>GET /api/cursos</option>
+            <option value="2">GET /api/cursos/3</option>
+            <option value="3">GET /api/cursos/3/alumnos</option>
+            <option value="4">GET /api/alumnos</option>
+            <option value="5">GET /api/alumnos/42</option>
+            <option value="6">GET /api/alumnos/999 (404)</option>
+            <option value="7">POST /api/cursos (crear curso)</option>
+            <option value="8">POST /api/alumnos (crear alumno)</option>
+            <option value="9">POST /api/alumnos (400 · body inválido)</option>
+          </select>
+          <button id="go">Enviar petición</button>
+        </div>
+        <div class="status" id="status">Listo para enviar.</div>
+        <pre id="out" style="max-height: 340px;">// La respuesta aparecerá aquí</pre>
+      </div>
+    </section>
+
+    <footer>
+      Mock API · Cursos y Alumnos · Puerto <code class="inline">4100</code> · Documentación generada para práctica de consumo de APIs REST.
+    </footer>
+  </div>
+
+  <script>
+    const API_KEY = "f298793d-7c0b-42c9-be21-e6ab00934f5d";
+    const epSelect = document.getElementById("ep");
+    const goBtn = document.getElementById("go");
+    const statusEl = document.getElementById("status");
+    const outEl = document.getElementById("out");
+
+    // Cada opción del <select> mapea a una petición: método, ruta y body opcional.
+    const PETICIONES = [
+      { method: "GET",  path: "/" },
+      { method: "GET",  path: "/api/cursos" },
+      { method: "GET",  path: "/api/cursos/3" },
+      { method: "GET",  path: "/api/cursos/3/alumnos" },
+      { method: "GET",  path: "/api/alumnos" },
+      { method: "GET",  path: "/api/alumnos/42" },
+      { method: "GET",  path: "/api/alumnos/999" },
+      { method: "POST", path: "/api/cursos",  body: { nombre: "Astro y SSR" } },
+      { method: "POST", path: "/api/alumnos", body: { nombre: "Ada", apellido: "Lovelace", edad: 28, cursoId: 1 } },
+      { method: "POST", path: "/api/alumnos", body: { nombre: "" } }
+    ];
+
+    async function enviar() {
+      const cfg = PETICIONES[Number(epSelect.value)];
+      const { method, path, body } = cfg;
+
+      // El endpoint raíz no requiere key; el resto sí.
+      const headers = path.startsWith("/api") ? { "x-api-key": API_KEY } : {};
+      const opts = { method, headers };
+
+      // En POST enviamos JSON: hay que declarar el Content-Type y serializar el body.
+      if (body !== undefined) {
+        headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+
+      statusEl.className = "status";
+      statusEl.textContent = `Enviando ${method} ${path}...`;
+      outEl.textContent = "";
+
+      try {
+        const res = await fetch(path, opts);
+        const data = await res.json();
+        statusEl.className = res.ok ? "status ok" : "status err";
+        statusEl.textContent = `${res.status} ${res.statusText} · ${method} ${path}`;
+        outEl.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        statusEl.className = "status err";
+        statusEl.textContent = "Error de red: ¿está corriendo el servidor en el puerto 4100?";
+        outEl.textContent = String(err);
+      }
+    }
+
+    goBtn.addEventListener("click", enviar);
+  </script>
+</body>
+</html>

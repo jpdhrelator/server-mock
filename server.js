@@ -5,10 +5,11 @@
 
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 const { cursos, alumnos } = require('./data');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = 4100;
 
 // La API key que los alumnos deben enviar en el header x-api-key
 const API_KEY = 'f298793d-7c0b-42c9-be21-e6ab00934f5d';
@@ -21,12 +22,21 @@ app.use(cors({
 }));
 app.use(express.json());
 
+// Archivos estáticos (documentación HTML). NO requieren api-key.
+app.use(express.static(path.join(__dirname, 'public')));
+
+// ─── Documentación HTML del API (NO requiere api-key) ────────────
+app.get('/docs', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'docs.html'));
+});
+
 // ─── Endpoint raíz: info del API (NO requiere api-key) ───────────
 // Sirve para comprobar que el servidor está vivo y ver la documentación.
 app.get('/', (req, res) => {
   res.json({
     nombre: 'Mock API · Cursos y Alumnos',
     descripcion: 'Servidor de práctica para consumir APIs con fetch y x-api-key.',
+    documentacion: 'Abre http://localhost:4100/docs en el navegador',
     autenticacion: 'Envía el header  x-api-key  en cada petición a /api',
     endpoints: {
       'GET /api/cursos': 'Listado de los 10 cursos',
@@ -101,12 +111,7 @@ app.use((req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada' });
 });
 
-// Arranca el servidor solo cuando se ejecuta directamente (node server.js).
-// Al importarlo (por ejemplo en Vercel) se exporta el app sin levantar el puerto.
-if (require.main === module) {
-  app.listen(PORT, () => {
-    console.log(`Mock API corriendo en http://localhost:${PORT}`);
-  });
-}
-
-module.exports = app;
+// Arranca el servidor local en el puerto 4100.
+app.listen(PORT, () => {
+  console.log(`Mock API corriendo en http://localhost:${PORT}`);
+});
