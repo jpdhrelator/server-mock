@@ -128,7 +128,6 @@
       padding: 0.2rem 0.55rem;
       border-radius: 6px;
     }
-    .method.post { background: var(--warning); color: #1a1200; }
     .path {
       font-family: var(--mono);
       font-size: 0.95rem;
@@ -229,7 +228,7 @@
 <body>
   <div class="container">
     <header>
-      <span class="badge">Mock API · REST · GET y POST</span>
+      <span class="badge">Mock API · REST · Solo lectura</span>
       <h1>Cursos y Alumnos</h1>
       <p class="subtitle">Servidor de práctica para consumir APIs con <code class="inline">fetch</code> y autenticación por <code class="inline">x-api-key</code>.</p>
     </header>
@@ -289,15 +288,6 @@
 
       <div class="endpoint">
         <div class="endpoint-head">
-          <span class="method post">POST</span>
-          <span class="path">/api/cursos</span>
-          <span class="lock">🔒 requiere key</span>
-        </div>
-        <p>Crea un curso nuevo. Body JSON: <code class="inline">{ "nombre": "string" }</code>. Devuelve <strong>201</strong> con el curso creado, o <strong>400</strong> si falta el nombre.</p>
-      </div>
-
-      <div class="endpoint">
-        <div class="endpoint-head">
           <span class="method">GET</span>
           <span class="path">/api/cursos/:id</span>
           <span class="lock">🔒 requiere key</span>
@@ -321,15 +311,6 @@
           <span class="lock">🔒 requiere key</span>
         </div>
         <p>Listado completo de los 100 alumnos.</p>
-      </div>
-
-      <div class="endpoint">
-        <div class="endpoint-head">
-          <span class="method post">POST</span>
-          <span class="path">/api/alumnos</span>
-          <span class="lock">🔒 requiere key</span>
-        </div>
-        <p>Crea un alumno nuevo. Body JSON: <code class="inline">{ "nombre", "apellido", "edad", "cursoId" }</code>. Devuelve <strong>201</strong>, <strong>400</strong> si el body es inválido, o <strong>404</strong> si el <code class="inline">cursoId</code> no existe.</p>
       </div>
 
       <div class="endpoint">
@@ -417,39 +398,6 @@ console.<span class="tok-fn">log</span>(res.status); <span class="tok-com">// 40
       <h3>5 · Desde la terminal (curl)</h3>
       <pre>curl http://localhost:4100/api/cursos \
   -H <span class="tok-str">"x-api-key: f298793d-7c0b-42c9-be21-e6ab00934f5d"</span></pre>
-
-      <h3>6 · Crear un curso (POST con body)</h3>
-      <pre><span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${API}/api/cursos`</span>, {
-  method: <span class="tok-str">"POST"</span>,
-  headers: {
-    <span class="tok-key">"Content-Type"</span>: <span class="tok-str">"application/json"</span>,  <span class="tok-com">// obligatorio al enviar JSON</span>
-    <span class="tok-key">"x-api-key"</span>: KEY
-  },
-  body: JSON.<span class="tok-fn">stringify</span>({ nombre: <span class="tok-str">"Astro y SSR"</span> })
-});
-
-console.<span class="tok-fn">log</span>(res.status);        <span class="tok-com">// 201</span>
-<span class="tok-key">const</span> curso = <span class="tok-key">await</span> res.<span class="tok-fn">json</span>();
-console.<span class="tok-fn">log</span>(curso);             <span class="tok-com">// { id: 11, nombre: "Astro y SSR", alumnos: [] }</span></pre>
-
-      <h3>7 · Crear un alumno (POST + validación de curso)</h3>
-      <pre><span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${API}/api/alumnos`</span>, {
-  method: <span class="tok-str">"POST"</span>,
-  headers: {
-    <span class="tok-key">"Content-Type"</span>: <span class="tok-str">"application/json"</span>,
-    <span class="tok-key">"x-api-key"</span>: KEY
-  },
-  body: JSON.<span class="tok-fn">stringify</span>({
-    nombre: <span class="tok-str">"Ada"</span>,
-    apellido: <span class="tok-str">"Lovelace"</span>,
-    edad: <span class="tok-str">28</span>,
-    cursoId: <span class="tok-str">1</span>          <span class="tok-com">// debe existir, si no → 404</span>
-  })
-});
-
-<span class="tok-key">const</span> data = <span class="tok-key">await</span> res.<span class="tok-fn">json</span>();
-<span class="tok-key">if</span> (res.status === <span class="tok-str">201</span>) console.<span class="tok-fn">log</span>(<span class="tok-str">"Creado:"</span>, data);
-<span class="tok-key">else</span> console.<span class="tok-fn">warn</span>(<span class="tok-str">"Falló:"</span>, data.error);</pre>
     </section>
 
     <!-- ─── Probador en vivo ─── -->
@@ -466,9 +414,6 @@ console.<span class="tok-fn">log</span>(curso);             <span class="tok-com
             <option value="4">GET /api/alumnos</option>
             <option value="5">GET /api/alumnos/42</option>
             <option value="6">GET /api/alumnos/999 (404)</option>
-            <option value="7">POST /api/cursos (crear curso)</option>
-            <option value="8">POST /api/alumnos (crear alumno)</option>
-            <option value="9">POST /api/alumnos (400 · body inválido)</option>
           </select>
           <button id="go">Enviar petición</button>
         </div>
@@ -489,33 +434,24 @@ console.<span class="tok-fn">log</span>(curso);             <span class="tok-com
     const statusEl = document.getElementById("status");
     const outEl = document.getElementById("out");
 
-    // Cada opción del <select> mapea a una petición: método, ruta y body opcional.
+    // Cada opción del <select> mapea a una petición: método y ruta.
     const PETICIONES = [
-      { method: "GET",  path: "/" },
-      { method: "GET",  path: "/api/cursos" },
-      { method: "GET",  path: "/api/cursos/3" },
-      { method: "GET",  path: "/api/cursos/3/alumnos" },
-      { method: "GET",  path: "/api/alumnos" },
-      { method: "GET",  path: "/api/alumnos/42" },
-      { method: "GET",  path: "/api/alumnos/999" },
-      { method: "POST", path: "/api/cursos",  body: { nombre: "Astro y SSR" } },
-      { method: "POST", path: "/api/alumnos", body: { nombre: "Ada", apellido: "Lovelace", edad: 28, cursoId: 1 } },
-      { method: "POST", path: "/api/alumnos", body: { nombre: "" } }
+      { method: "GET", path: "/" },
+      { method: "GET", path: "/api/cursos" },
+      { method: "GET", path: "/api/cursos/3" },
+      { method: "GET", path: "/api/cursos/3/alumnos" },
+      { method: "GET", path: "/api/alumnos" },
+      { method: "GET", path: "/api/alumnos/42" },
+      { method: "GET", path: "/api/alumnos/999" }
     ];
 
     async function enviar() {
       const cfg = PETICIONES[Number(epSelect.value)];
-      const { method, path, body } = cfg;
+      const { method, path } = cfg;
 
       // El endpoint raíz no requiere key; el resto sí.
       const headers = path.startsWith("/api") ? { "x-api-key": API_KEY } : {};
       const opts = { method, headers };
-
-      // En POST enviamos JSON: hay que declarar el Content-Type y serializar el body.
-      if (body !== undefined) {
-        headers["Content-Type"] = "application/json";
-        opts.body = JSON.stringify(body);
-      }
 
       statusEl.className = "status";
       statusEl.textContent = `Enviando ${method} ${path}...`;

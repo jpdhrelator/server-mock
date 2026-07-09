@@ -28,11 +28,9 @@ Si falta o es incorrecta, la API responde `401`.
 | `GET` | `/` | Info del API (sin api-key) — sirve para ver que está vivo |
 | `GET` | `/docs` | Documentación HTML del API (sin api-key) |
 | `GET` | `/api/cursos` | Listado de los 10 cursos (id, nombre, cantidad de alumnos) |
-| `POST` | `/api/cursos` | Crea un curso. Body: `{ nombre }`. Devuelve `201` o `400` |
 | `GET` | `/api/cursos/:id` | Un curso con sus 10 alumnos |
 | `GET` | `/api/cursos/:id/alumnos` | Solo los alumnos de ese curso |
 | `GET` | `/api/alumnos` | Listado de los 100 alumnos |
-| `POST` | `/api/alumnos` | Crea un alumno. Body: `{ nombre, apellido, edad, cursoId }`. Devuelve `201`, `400` o `404` |
 | `GET` | `/api/alumnos/:id` | Un alumno por su id |
 
 > 💡 Abre `http://localhost:4100/docs` en el navegador para ver la documentación visual con ejemplos y un probador en vivo.
@@ -61,7 +59,7 @@ Es una página HTML (servida por Express desde la carpeta `public/`, **sin api-k
 
 - La lista completa de endpoints, marcando cuáles requieren `x-api-key` y cuáles no.
 - Los modelos de datos (`Curso` y `Alumno`) con sus tipos.
-- Ejemplos de `fetch` para cada caso: `GET`, `POST`, manejo de `404` y de `401`.
+- Ejemplos de `fetch` para cada caso: `GET`, manejo de `404` y de `401`.
 - Un **probador en vivo**: eliges un endpoint, presionas un botón y ves la respuesta real del servidor (la api-key ya va incluida en el header).
 
 Es la forma más rápida de entender y probar la API sin escribir código.
@@ -139,36 +137,3 @@ async function obtenerCursos() {
 obtenerCursos();
 ```
 
-### Crear un curso (POST)
-
-```js
-const resp = await fetch(`${API}/api/cursos`, {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json', // obligatorio al enviar JSON
-    'x-api-key': API_KEY
-  },
-  body: JSON.stringify({ nombre: 'Astro y SSR' })
-});
-const curso = await resp.json(); // { id: 11, nombre: 'Astro y SSR', alumnos: [] }
-```
-
-### Crear un alumno (POST)
-
-```js
-const resp = await fetch(`${API}/api/alumnos`, {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'x-api-key': API_KEY
-  },
-  body: JSON.stringify({
-    nombre: 'Ada',
-    apellido: 'Lovelace',
-    edad: 28,
-    cursoId: 1 // debe existir, si no → 404
-  })
-});
-const alumno = await resp.json();
-```
-# server-mock
